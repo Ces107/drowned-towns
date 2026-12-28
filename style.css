@@ -33,6 +33,7 @@ body .wet .shore{fill:none;stroke:var(--deep);stroke-width:2.6;stroke-linejoin:r
 #tools button{height:46px;min-width:46px;padding:0 13px;font-weight:650;font-size:15px;font-stretch:88%;box-shadow:0 0 0 1px var(--ink)}
 #tools svg,#say svg{width:20px;height:20px;display:block;margin:0 -1px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
 #show{display:flex}
+#show button{white-space:nowrap}
 #show button+button{margin-left:1px}
 #show [aria-pressed=true]{background:var(--ink);color:#fff}
 #here{display:none}
@@ -155,3 +156,8 @@ footer p{max-width:56em;margin-bottom:8px}
 #from{display:none}
 .solo #from{display:block;position:absolute;right:0;top:0;background:#fff;padding:7px 12px;font-size:15px;font-stretch:88%;font-weight:650}
 @media(max-width:760px){.shots{grid-template-columns:repeat(2,minmax(0,1fr))}.solo #from{top:auto;bottom:calc(var(--bar) + 12px);left:0;right:auto}.solo #km{display:none}}
+.hoy section+.note{margin-top:28px}
+.solo #here{display:none}
+@media(max-width:760px){:lang(es) #tools{max-width:300px}:lang(es) #show button{padding:0 11px}:lang(es) #km{bottom:calc(var(--bar) + 120px)}}
+.solo .lv{font-weight:650;margin-top:3px}
+@media(max-width:760px){.solo #tools{max-width:252px!important}}

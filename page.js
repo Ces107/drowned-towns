@@ -2,7 +2,11 @@
   // only when the site has a name in the counter (build.py COUNT): the page was opened, the book was opened. No identifier
   const tell = ev => { const city = document.body.dataset.count; if (city && location.hostname === 'cesio.es') { try { navigator.sendBeacon('https://gamekit-api.onrender.com/v1/city/web', new Blob([JSON.stringify({ ev, city, block: -1 })], { type: 'text/plain' })); } catch (e) { /* not counted */ } } };
   const $ = i => document.getElementById(i), M = $('map'), solo = /[?&]mapa\b/.test(location.search);
-  if (solo) { document.documentElement.classList.add('solo'); }
+  if (solo) {
+    document.documentElement.classList.add('solo');
+    const n = document.querySelector('#level p b'), e = document.querySelector('#level p span'), q = $('plate');
+    if (n && e && q) { const r = document.createElement('p'); r.className = 'lv'; r.textContent = `${JSON.parse(M.dataset.c).lv} ${n.textContent}, ${e.textContent.split(', ').pop()}`; q.append(r); }
+  }
   if (M) {
     const V = $('view'), W = 1600, C = JSON.parse(M.dataset.c), H = C.h, L = C.t, B = $('bar'), root = M.style;
     let vw = 1, vh = 1, z = 1, cx = C.f[0] * W, cy = C.f[1] * H, x = .3, me = null, touched = false;
@@ -50,13 +54,13 @@
     $('in').onclick = () => zoom(1.6, [vw / 2, vh / 2]); $('out').onclick = () => zoom(1 / 1.6, [vw / 2, vh / 2]);
     // what lies on the covered side: the lake drawn full, the water of one day, the same day from the satellite, or the photo from a plane
     const ph = V.querySelector('.ph'), sp = V.querySelector('.sp'), S = $('show') ? [...$('show').children] : [], strip = [...document.querySelectorAll('.shots button')], dir = C.dir || '';
-    let days = null, day = { k: 'now', when: C.day || '' };
+    let days = null, day = { k: 'now', when: '' };
     const say2 = (a, b) => { $('now').firstElementChild.textContent = a; $('now').lastElementChild.textContent = b; };
     const show = mode => { M.classList.remove('photo', 'day', 'sat'); if (mode !== 'lake') { M.classList.add(mode); } M.dataset.mode = mode;
       if (mode === 'photo' && !ph.src) { ph.src = ph.dataset.src; }
       if (mode === 'photo') { say2(L.photo, L.when); } else if (mode === 'day') { say2(L.water, day.when); } else if (mode === 'sat') { say2(L.sat, day.when); } else { say2(L.lake, L.full); }
       S.forEach(e => e.setAttribute('aria-pressed', e.dataset.m === (mode === 'sat' ? 'day' : mode))); strip.forEach(e => e.setAttribute('aria-pressed', mode !== 'lake' && mode !== 'photo' && e.dataset.k === day.k)); draw(); };
-    const water = async () => { days = days || await (await fetch(`${dir}agua.json?${C.day}`)).json(); V.querySelectorAll('.dw path').forEach(p => p.setAttribute('d', days[day.k].d)); return days[day.k]; };
+    const water = async () => { days = days || await (await fetch(`${dir}agua.json`, { cache: 'no-cache' })).json(); if (!day.when) { day.when = new Date(days.now.date + 'T12:00').toLocaleDateString(document.documentElement.lang === 'en' ? 'en-US' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); } V.querySelectorAll('.dw path').forEach(p => p.setAttribute('d', days[day.k].d)); return days[day.k]; };
     const open = async (mode, wide) => { try { if (mode === 'day') { await water(); } if (mode === 'sat') { sp.src = `${dir}sat-${day.k}.webp?${day.when}`; } } catch (e) { return; } show(mode); if (wide && x < .55) { setX(.7); } };
     S.forEach(e => { e.onclick = () => (e.dataset.m === 'lake' ? show('lake') : open(e.dataset.m, true)); });
     strip.forEach(e => { e.onclick = () => { day = { k: e.dataset.k, when: e.dataset.when }; const b = S.find(q => q.dataset.m === 'day'); if (b) { b.textContent = e.dataset.short; } open('sat', true); M.scrollIntoView({ block: 'start' }); }; });
