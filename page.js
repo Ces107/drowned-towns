@@ -86,7 +86,8 @@
     $('here').onclick = () => { if (!navigator.geolocation) { say(L.nogeo); return; } say(L.asking); navigator.geolocation.getCurrentPosition(g => {
       const R = 6378137, q = Math.PI / 180, X = l => l * q * R, Y = l => Math.log(Math.tan((90 + l) * q / 2)) * R, [lo, la] = C.at, u = W / (C.km * 1000 / Math.cos(la * q)), a = g.coords, px = W / 2 + (X(a.longitude) - X(lo)) * u, py = H / 2 - (Y(a.latitude) - Y(la)) * u;
       if (px > 0 && px < W && py > 0 && py < H) { me = [px, py]; $('me').hidden = false; cx = px; cy = py; $('say').hidden = true; draw(); return; }
-      const h = Math.sin((a.latitude - la) * q / 2) ** 2 + Math.cos(a.latitude * q) * Math.cos(la * q) * Math.sin((a.longitude - lo) * q / 2) ** 2, km = 12742 * Math.asin(Math.sqrt(h)) / C.unit; say(L.far.replace('#', km < 10 ? km.toFixed(1).replace('.', L.dot) : Math.round(km)));
+      const vo = lo + (C.f[0] - .5) * W / u / R / q, va = (2 * Math.atan(Math.exp((Y(la) - (C.f[1] - .5) * H / u) / R)) - Math.PI / 2) / q,   // the village, not the centre of the picture
+        h = Math.sin((a.latitude - va) * q / 2) ** 2 + Math.cos(a.latitude * q) * Math.cos(va * q) * Math.sin((a.longitude - vo) * q / 2) ** 2, km = 12742 * Math.asin(Math.sqrt(h)) / C.unit; say(L.far.replace('#', km < 10 ? km.toFixed(1).replace('.', L.dot) : Math.round(km)));
     }, () => say(L.nogeo), { enableHighAccuracy: true, timeout: 15000 }); };
     B.setAttribute('tabindex', 0);
   }
